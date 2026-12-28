@@ -1,0 +1,13 @@
+# 20915 变异体矩阵（反向应用对应修复后应掉的断言）
+
+| 目标 | 掉断言 | 说明 |
+|---|---|---|
+| starter | 16 条：D01 D02 B03 B05 D04 D05 C01 C02 C03 C04 C05 E02 E03 F01 G01 F02 | 初始 workspace 带 6 处缺陷 |
+| m1 | 1 条：C01 | mutants/m1.diff 反向撤销一项修复 |
+| m2 | 4 条：C02 C03 C04 C05 | mutants/m2.diff 反向撤销一项修复 |
+| m3 | 1 条：C04 | mutants/m3.diff 反向撤销一项修复 |
+| m4 | 7 条：D01 D02 B03 B05 D04 D05 G01 | mutants/m4.diff 反向撤销一项修复 |
+| m5 | 2 条：E02 E03 | mutants/m5.diff 反向撤销一项修复 |
+| m6 | 2 条：F01 F02 | mutants/m6.diff 反向撤销一项修复 |
+
+reference 与 variants/alt1 均 30/30 全绿（exit 0），见 verify_reference.txt / verify_alt1.txt。
