@@ -1,0 +1,32 @@
+# fix05_error_state
+# C5：请求失败时渲染错误态（文案 + 重试按钮），不再空白
+--- a/web/src/App.js
++++ b/web/src/App.js
+@@ -47,10 +47,10 @@
+           setLoading(false);
+           setError("");
+         })
+-        .catch(function () {
++        .catch(function (e) {
+           setData({ items: [], total: 0, page: p, page_size: PAGE_SIZE, total_pages: 1, has_next: false });
+           setLoading(false);
+-          setError("");
++          setError(String(e && e.message ? e.message : e));
+         });
+     }
+ 
+@@ -124,7 +124,13 @@
+         },
+       }),
+       error
+-        ? null
++        ? h(VD.ErrorState, {
++            message: error,
++            onRetry: function () {
++              setError("");
++              load(page, status, query);
++            },
++          })
+         : h(VD.VisitTable, {
+             rows: data.items || [],
+             loading: loading,

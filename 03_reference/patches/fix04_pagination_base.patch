@@ -1,0 +1,21 @@
+# fix04_pagination_base
+# C4：分页页码按 1 基计算偏移，越界与 0/负数回落第 1 页
+--- a/server/visits.py
++++ b/server/visits.py
+@@ -40,12 +40,12 @@
+     try:
+         p = int(page)
+     except (TypeError, ValueError):
+-        p = 0
+-    if p < 0:
+-        p = 0
++        p = 1
++    if p < 1:
++        p = 1
+     total = len(rows)
+     total_pages = max(1, (total + size - 1) // size)
+-    start = p * size
++    start = (p - 1) * size
+     items = rows[start:start + size]
+     return {
+         "items": items,

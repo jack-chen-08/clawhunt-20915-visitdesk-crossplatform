@@ -1,0 +1,36 @@
+# cmd: python3 04_verifier/verifier.py --target 03_reference/tree
+# date: 2026-12-28T17:53:40+08:00
+PASS P01 无旧域名词残留（母本改名彻底）  [scanned=21 files, 残留=无]
+PASS P02 前端无外网/CDN 引用  [外链=无（离线可跑）]
+target=03_reference/tree  base=http://127.0.0.1:49173
+PASS P03 index.html 引用的本地静态资源均可 200 取回  [refs=13, 异常=无]
+PASS A01 健康检查 200 且报 36 条种子数据  [http=200 records=36]
+PASS A02 列表接口字段齐、total=36、total_pages=5、首页 8 条  [http=200 total=36 pages=5 items=8 字段齐=True]
+PASS A03 单条详情 200；不存在返回 404 JSON 带 detail  [detail_http=200 id=V-0001 404_http=404 detail=预约单 NOPE-9999 不存在]
+PASS D01 页码 1 基：page=1 取到第 1..8 条  [page1=['V-0001']..['V-0008'] 期望=V-0001..V-0008]
+PASS D02 page=2 首条为第 9 条且与 page=1 无重叠  [page2[0]=['V-0009'] 期望=V-0009 交集=0]
+PASS D03 越界页码返回空列表且 total 不变、不 500  [http=200 items=0 total=36]
+PASS G02 page_size 参数生效（4 条/页 → 9 页）  [items=4 pages=9 page_size=4]
+PASS B00 宽屏首屏无未捕获 JS 错误  [pageerror=无]
+PASS B01 宽屏 1280x800 无横向溢出  [scrollWidth=1280 innerWidth=1280]
+PASS B02 宽屏三栏并排且都在视口内  [面板=3 列数=3 全在视口=True]
+PASS B03 宽屏首页 8 行、首行编号为第 1 条  [行数=8 首行=['V-0001'] 期望=V-0001]
+PASS B04 宽屏工具栏按钮全部在视口内  [按钮=5 全在视口=True]
+PASS B05 点首行后详情面板显示该行编号  [detail-id=V-0001 期望=V-0001]
+PASS D04 UI 下一页后首行编号为第 9 条（1 基对位）  [第2页首行=['V-0009'] 期望=V-0009]
+PASS D05 UI 末页非空（4 条）且下一页禁用  [末页行数=4 首行=['V-0033'] next_disabled=True]
+PASS C01 viewport meta 存在且含 width=device-width  [viewport=width=device-width, initial-scale=1]
+PASS C02 窄屏 390x844 无横向溢出（scrollWidth<=innerWidth）  [scrollWidth=390 innerWidth=390]
+PASS C03 窄屏三栏改堆叠（列数下降）且全部落在视口内  [面板=3 窄屏列数=1 宽屏列数=3 全在视口=True]
+PASS C04 窄屏工具栏按钮 bounding_box 全在视口内  [按钮=5 全在视口=True 越界右边界=[]]
+PASS C05 存在响应式断点机制（matchMedia/@media/innerWidth 比较）  [断点机制出处=['web/css/app.css']]
+PASS E02 接口 500 时页面出现可读错误态文案（非空白）  [错误态文本=列表加载失败  HTTP 500 {"detail":"verifier injected 50]
+PASS E03 错误态可恢复：重试按钮存在且点击后列表回来  [重试后行数=8]
+PASS F01 同 Idempotency-Key 两次 POST 只落 1 条且返回同 id  [第一次=201/V-0037 第二次=200/V-0037 total=36->37]
+PASS G01 新建记录 id 形如 V-nnnn、status 默认 pending  [新建记录=V-0037 status=pending]
+PASS F03 缺必填字段被 4xx 拒绝且不落库  [缺必填字段 http=422 total=37->37]
+PASS E01 畸形请求体返回 4xx JSON 信封（含 detail），不 500  [畸形 JSON http=422 是 JSON=True]
+PASS F02 UI 快速双击提交只新增 1 条（幂等）  [双击前=37 双击后=38 增量=1]
+
+30 passed / 0 failed
+exit=0

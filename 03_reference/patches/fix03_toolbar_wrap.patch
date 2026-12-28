@@ -1,0 +1,16 @@
+# fix03_toolbar_wrap
+# C3：工具栏允许换行，窄屏按钮全部留在视口内
+--- a/web/css/app.css
++++ b/web/css/app.css
+@@ -61,10 +61,9 @@
+ /* 工具栏 */
+ .toolbar {
+   display: flex;
++  flex-wrap: wrap;
+   gap: 12px;
+   align-items: center;
+-  white-space: nowrap;
+-  overflow: hidden;
+   padding: 2px 0 10px;
+ }
+ .btn {

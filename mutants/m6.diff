@@ -1,0 +1,105 @@
+# mutant m6 = reference 上反向应用本补丁（patch -R -p1）
+# fix06_submit_idempotency
+# C6：提交带 Idempotency-Key 并禁用按钮，重复点击只落一条
+--- a/server/visits.py
++++ b/server/visits.py
+@@ -83,6 +83,12 @@
+ 
+     with store.locked():
+         doc = store.load()
++        if key:
++            hit = (doc.get("idempotency") or {}).get(key)
++            if hit:
++                for row in doc["visits"]:
++                    if row.get("id") == hit:
++                        return row, False
+         rec = {
+             "id": _next_id(doc),
+             "visitor": visitor,
+@@ -95,5 +101,7 @@
+             "status": "pending",
+         }
+         doc["visits"].append(rec)
++        if key:
++            doc.setdefault("idempotency", {})[key] = rec["id"]
+         store.save(doc)
+     return rec, True
+--- a/web/src/App.js
++++ b/web/src/App.js
+@@ -38,6 +38,12 @@
+     var msgState = useState("");
+     var message = msgState[0];
+     var setMessage = msgState[1];
++    var busyState = useState(false);
++    var busy = busyState[0];
++    var setBusy = busyState[1];
++    var keyState = useState(VD.genKey);
++    var submitKey = keyState[0];
++    var setSubmitKey = keyState[1];
+ 
+     function load(p, st, kw) {
+       setLoading(true);
+@@ -71,21 +77,29 @@
+     }
+ 
+     function submitForm() {
+-      VD.createVisit({
+-        visitor: form.visitor,
+-        company: form.company,
+-        host: form.host,
+-        visit_at: form.visit_at,
+-        gate: form.gate,
+-        purpose: form.purpose,
+-      })
++      if (busy) return;
++      setBusy(true);
++      VD.createVisit(
++        {
++          visitor: form.visitor,
++          company: form.company,
++          host: form.host,
++          visit_at: form.visit_at,
++          gate: form.gate,
++          purpose: form.purpose,
++        },
++        submitKey
++      )
+         .then(function (rec) {
+           setMessage("已提交 " + rec.id);
+           setForm(EMPTY_FORM);
++          setSubmitKey(VD.genKey());
++          setBusy(false);
+           load(page, status, query);
+         })
+         .catch(function (e) {
+           setMessage("提交失败：" + String(e && e.message ? e.message : e));
++          setBusy(false);
+         });
+     }
+ 
+@@ -174,7 +188,7 @@
+           h(VD.DetailPanel, { record: detail }),
+           h(VD.BookingForm, {
+             form: form,
+-            busy: false,
++            busy: busy,
+             message: message,
+             onField: function (name, value) {
+               var next = Object.assign({}, form);
+--- a/web/src/api.js
++++ b/web/src/api.js
+@@ -29,10 +29,12 @@
+     return req("/api/stats");
+   };
+ 
+-  VD.createVisit = function (body) {
++  VD.createVisit = function (body, idemKey) {
++    var headers = { "Content-Type": "application/json" };
++    if (idemKey) headers["Idempotency-Key"] = idemKey;
+     return req("/api/visits", {
+       method: "POST",
+-      headers: { "Content-Type": "application/json" },
++      headers: headers,
+       body: JSON.stringify(body),
+     });
+   };

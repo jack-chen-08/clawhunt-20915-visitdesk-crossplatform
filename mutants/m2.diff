@@ -1,0 +1,30 @@
+# mutant m2 = reference 上反向应用本补丁（patch -R -p1）
+# fix02_layout_breakpoint
+# C2：三栏定宽改弹性列 + 768px 断点单栏，面板 min-width:0
+--- a/web/css/app.css
++++ b/web/css/app.css
+@@ -34,13 +34,23 @@
+ /* 三栏：左筛选 / 中列表 / 右详情与新建 */
+ .app-grid {
+   display: grid;
+-  grid-template-columns: 224px 660px 280px;
++  grid-template-columns: 224px minmax(0, 1fr) 280px;
+   gap: 16px;
+   padding: 16px;
+   align-items: start;
+ }
+ 
++/* 断点 768px：窄屏改单栏纵向堆叠 */
++@media (max-width: 768px) {
++  .app-grid {
++    grid-template-columns: minmax(0, 1fr);
++    gap: 12px;
++    padding: 12px;
++  }
++}
++
+ .panel {
++  min-width: 0;
+   background: var(--panel);
+   border: 1px solid var(--line);
+   border-radius: 10px;

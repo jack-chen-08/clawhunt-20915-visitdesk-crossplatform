@@ -1,0 +1,12 @@
+# fix01_viewport_meta
+# C1：index.html 补 viewport meta（窄屏按 device-width 排版）
+--- a/web/index.html
++++ b/web/index.html
+@@ -2,6 +2,7 @@
+ <html lang="zh-CN">
+ <head>
+ <meta charset="utf-8">
++<meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>园区访客预约台 visitdesk</title>
+ <link rel="stylesheet" href="./css/app.css">
+ </head>
